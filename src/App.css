@@ -1524,9 +1524,17 @@ a:focus-visible {
     width: 100%;
     max-width: 360px;
     min-height: auto;
-    padding: 1.75rem 1.35rem;
+    padding: 1rem 1.35rem 1.75rem;
     border-radius: 1.75rem;
     transform: none !important;
+  }
+
+  .focus-card .btn-minimize,
+  .focus-card-mobile-adaptive .btn-minimize {
+    position: static;
+    align-self: flex-end;
+    margin-bottom: 0.35rem;
+    padding: 0.35rem;
   }
 
   .mobile-anchored-pill {
@@ -1641,8 +1649,15 @@ a:focus-visible {
   .focus-card {
     max-width: 440px;
     min-height: auto;
-    padding: 1rem 1.5rem;
+    padding: 0.65rem 1.5rem 1rem;
     border-radius: 1.25rem;
+  }
+
+  .focus-card .btn-minimize {
+    position: static;
+    align-self: flex-end;
+    margin-bottom: 0.15rem;
+    padding: 0.25rem;
   }
 
   .timer-tabs {
