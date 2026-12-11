@@ -1,6 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { X, Plus, Palette } from 'lucide-react';
 import { useAdaptiveDevice } from '../hooks/useAdaptiveDevice';
+
+const MIN_NOTE_HEIGHT = 104;
+const MAX_NOTE_HEIGHT = 240;
 
 // Pastel sticky note colors
 const COLORS = [
@@ -13,6 +16,51 @@ const COLORS = [
 function SidebarNote({ note, updateNote, deleteNote, changeColor, isTouchDevice }) {
   const [showColors, setShowColors] = useState(false);
   const pickerRef = useRef(null);
+  const textareaRef = useRef(null);
+  const shouldEnsureCaretVisibleRef = useRef(false);
+
+  useLayoutEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const prevScrollTop = textarea.scrollTop;
+    textarea.style.height = 'auto';
+    const rawScrollHeight = textarea.scrollHeight;
+    const nextHeight = Math.min(Math.max(rawScrollHeight, MIN_NOTE_HEIGHT), MAX_NOTE_HEIGHT);
+    textarea.style.height = `${nextHeight}px`;
+    textarea.style.overflowY = rawScrollHeight > MAX_NOTE_HEIGHT ? 'auto' : 'hidden';
+
+    if (shouldEnsureCaretVisibleRef.current) {
+      shouldEnsureCaretVisibleRef.current = false;
+      const selectionEnd = textarea.selectionEnd ?? textarea.value.length;
+      const lineCount = textarea.value.slice(0, selectionEnd).split('\n').length;
+      const parsedLineHeight = parseFloat(window.getComputedStyle(textarea).lineHeight);
+      const lineHeight = Number.isFinite(parsedLineHeight) ? parsedLineHeight : 24;
+      const caretBottom = lineCount * lineHeight;
+      const caretTop = (lineCount - 1) * lineHeight;
+
+      if (rawScrollHeight > MAX_NOTE_HEIGHT) {
+        if (selectionEnd >= textarea.value.length) {
+          textarea.scrollTop = textarea.scrollHeight;
+        } else if (caretBottom > prevScrollTop + textarea.clientHeight - 8) {
+          textarea.scrollTop = caretBottom - textarea.clientHeight + 12;
+        } else if (caretTop < prevScrollTop) {
+          textarea.scrollTop = Math.max(0, caretTop - 8);
+        } else {
+          textarea.scrollTop = prevScrollTop;
+        }
+      }
+
+      const scrollParent = textarea.closest('.sidebar-content, .mobile-sheet-body');
+      if (scrollParent) {
+        const parentRect = scrollParent.getBoundingClientRect();
+        const textareaRect = textarea.getBoundingClientRect();
+        if (textareaRect.bottom > parentRect.bottom - 12) {
+          scrollParent.scrollTop += textareaRect.bottom - parentRect.bottom + 16;
+        }
+      }
+    }
+  }, [note.text]);
 
   useEffect(() => {
     if (!showColors) return;
@@ -81,11 +129,16 @@ function SidebarNote({ note, updateNote, deleteNote, changeColor, isTouchDevice 
         </div>
       </div>
       <textarea
+        ref={textareaRef}
         value={note.text}
-        onChange={(e) => updateNote(note.id, e.target.value)}
+        onChange={(e) => {
+          shouldEnsureCaretVisibleRef.current = true;
+          updateNote(note.id, e.target.value);
+        }}
         placeholder="Type your note here..."
         className="note-textarea"
         spellCheck="false"
+        rows={4}
       />
     </div>
   );

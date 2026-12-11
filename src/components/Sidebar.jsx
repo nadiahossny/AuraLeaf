@@ -51,18 +51,7 @@ export default function Sidebar({ activeTab, setActiveTab }) {
   return (
     <div className="tools-sidebar" data-adaptive-mode="desktop-sidebar">
       <div className="sidebar-tabs">
-        <button
-          className={`sidebar-tab ${activeTab === 'todo' ? 'active' : ''}`}
-          onClick={() => setActiveTab('todo')}
-        >
-          <ListTodo size={16} /> To Do
-        </button>
-        <button
-          className={`sidebar-tab ${activeTab === 'notes' ? 'active' : ''}`}
-          onClick={() => setActiveTab('notes')}
-        >
-          <StickyNote size={16} /> Notes
-        </button>
+        {tabSwitcher}
         <div style={{ flex: 1 }}></div>
         <button className="sidebar-close" onClick={() => setActiveTab(null)} aria-label="Close Sidebar">
           <X size={18} />

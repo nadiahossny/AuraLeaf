@@ -4,7 +4,7 @@ import ReactPlayer from 'react-player';
 import { MonitorPlay, X, GripHorizontal, Search, ChevronDown, ChevronUp } from 'lucide-react';
 import { useAdaptiveDevice } from '../hooks/useAdaptiveDevice';
 
-export default function YouTubeWidget({ resetKey, onClose }) {
+export default function YouTubeWidget({ resetKey, onClose, volume, isMuted }) {
   const { isMobile } = useAdaptiveDevice();
   const [url, setUrl] = useState('');
   const [inputUrl, setInputUrl] = useState('');
@@ -42,7 +42,15 @@ export default function YouTubeWidget({ resetKey, onClose }) {
       ) : (
         <div className="yt-player-container">
           <div className="player-wrapper">
-            <ReactPlayer url={url} width="100%" height="100%" controls playing />
+            <ReactPlayer
+              url={url}
+              width="100%"
+              height="100%"
+              controls
+              playing
+              volume={volume}
+              muted={isMuted}
+            />
           </div>
           <button
             type="button"
@@ -69,7 +77,7 @@ export default function YouTubeWidget({ resetKey, onClose }) {
             aria-label="Expand YouTube Player"
           >
             <div className="yt-minibar-info">
-              <MonitorPlay size={18} color="#4ade80" />
+              <MonitorPlay size={18} className="yt-accent-icon" />
               <span>{url ? 'YouTube Stream Active' : 'YouTube Player'}</span>
             </div>
             <div className="yt-minibar-actions">
@@ -122,7 +130,7 @@ export default function YouTubeWidget({ resetKey, onClose }) {
               <div className="sheet-grabber" />
               <div className="mobile-sheet-header">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <MonitorPlay size={18} color="#4ade80" />
+                  <MonitorPlay size={18} className="yt-accent-icon" />
                   <span className="mobile-sheet-title">YouTube Media</span>
                 </div>
                 <div className="mobile-sheet-actions">
@@ -163,7 +171,7 @@ export default function YouTubeWidget({ resetKey, onClose }) {
         <div className="yt-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <GripHorizontal size={16} className="drag-handle" />
-            <MonitorPlay size={18} color="#4ade80" />
+            <MonitorPlay size={18} className="yt-accent-icon" />
             <span style={{ fontSize: '0.9rem', fontWeight: 'bold' }}>YouTube</span>
           </div>
           <button type="button" onClick={onClose} className="btn-icon" aria-label="Close YouTube">

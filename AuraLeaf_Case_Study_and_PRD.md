@@ -1,709 +1,168 @@
-# AuraLeaf: Product Design Case Study, PRD & Technical Architecture
+# AuraLeaf — Product Design Case Study, Portfolio Blueprint & Lean PRD
 
-> **A Unified Ambient Focus Sanctuary and Deep-Work Workstation**  
-> *Author:* Product Design & Engineering Team  
-> *Version:* 2.0.0 | *Status:* Production Ready | *Stack:* React 19, Tailwind CSS, Web Audio API, WebGL Ripples, Lucide
-
----
-
-## Table of Contents
-1. [Executive Summary & Product Vision](#1-executive-summary--product-vision)
-2. [Product Design Thinking Framework](#2-product-design-thinking-framework)
-   - [Stage 1: Empathize (User Research & Friction Analysis)](#stage-1-empathize-user-research--friction-analysis)
-   - [Stage 2: Define (POV, Personas & HMW Statements)](#stage-2-define-pov-personas--hmw-statements)
-   - [Stage 3: Ideate (Biophilic Design & Desk Ergonomics)](#stage-3-ideate-biophilic-design--desk-ergonomics)
-   - [Stage 4: Prototype (Evolutionary Milestone Journey)](#stage-4-prototype-evolutionary-milestone-journey)
-   - [Stage 5: Test & UX Principles Applied](#stage-5-test--ux-principles-applied)
-3. [Product Requirements Document (PRD)](#3-product-requirements-document-prd)
-   - [Target Audience & User Personas](#target-audience--user-personas)
-   - [Functional Requirements Matrix](#functional-requirements-matrix)
-   - [Non-Functional Requirements (NFRs)](#non-functional-requirements-nfrs)
-   - [Success Metrics & Key Performance Indicators (KPIs)](#success-metrics--key-performance-indicators-kpis)
-4. [User Flow & Information Architecture](#4-user-flow--information-architecture)
-   - [Information Architecture Map](#information-architecture-map)
-   - [End-to-End User Journey (Mermaid Flowchart)](#end-to-end-user-journey-mermaid-flowchart)
-   - [Application State Transition Machine](#application-state-transition-machine)
-5. [Chosen vs. Not Chosen Paths (Decision Log & Trade-offs)](#5-chosen-vs-not-chosen-paths-decision-log--trade-offs)
-6. [System Architecture & Component Engineering](#6-system-architecture--component-engineering)
-   - [Component Hierarchy Tree](#component-hierarchy-tree)
-   - [Data & Event Flow Topology](#data--event-flow-topology)
-   - [Web Audio Synthesizer Engine](#web-audio-synthesizer-engine)
-7. [Web App Screen Wireframes & UI Breakdowns](#7-web-app-screen-wireframes--ui-breakdowns)
-   - [Screen 1: Landing Page (The Entry Portal)](#screen-1-landing-page-the-entry-portal)
-   - [Screen 2: Study Mode Workspace (Default State)](#screen-2-study-mode-workspace-default-state)
-   - [Screen 3: Ambient Sound Controller Modal](#screen-3-ambient-sound-controller-modal)
-   - [Screen 4: Focus Timer & Active Task Display](#screen-4-focus-timer--active-task-display)
-   - [Screen 5: Collapsible Sidebar (To-Do & Pastel Sticky Notes)](#screen-5-collapsible-sidebar-to-do--pastel-sticky-notes)
-   - [Screen 6: Draggable Floating YouTube Widget](#screen-6-draggable-floating-youtube-widget)
-   - [Screen 7: Zen Mode (Deep Focus Immersive State)](#screen-7-zen-mode-deep-focus-immersive-state)
-8. [Deliverables & Release Artifacts](#8-deliverables--release-artifacts)
+> **Designing a Low-Friction Ambient Study Workspace**  
+> **Role:** Product Designer & Frontend Engineer · **Live:** [auraleaf.vercel.app](https://auraleaf.vercel.app)  
+> **Stack:** React 19, Custom CSS Design Tokens (`src/App.css`), Web Audio API, `localStorage`, `react-draggable`, `react-player`, `jquery.ripples`, `lucide-react`  
+> **Platforms:** Responsive Web (Desktop `1440px`, Tablet `768px`, Mobile `390px`)
 
 ---
 
-## 1. Executive Summary & Product Vision
+## Part 1: Portfolio Case Study
 
-### 1.1 The Challenge
-Modern knowledge workers, software engineers, and university students operate under constant cognitive friction. Entering a productive deep-work session typically demands coordinating 4 to 6 disparate web applications:
-- A browser tab running YouTube or Spotify for lofi/binaural beats.
-- A standalone Pomodoro web timer.
-- A separate sound generator for white noise or nature sounds.
-- A task list (Todoist, Notion, or Apple Notes).
-- A scratchpad for transient thoughts and quick reminders.
+### 1. Overview
+AuraLeaf is an ambient focus workspace that brings together a Pomodoro timer, curated nature soundscapes, single-task priority surfacing, pastel scratchpad notes, and an embedded YouTube player in a single zero-login browser tab.
 
-This phenomenon—**"Tab Sprawl and Sensory Fragmentation"**—creates constant micro-distractions, high memory/CPU usage, and visual clutter. When notifications ping or tabs reload, the user's flow state is shattered, triggering an estimated 23 minutes of context-switching recovery time (University of California, Irvine study on workplace interruptions).
+- **Origin:** Built for a student who kept losing focus while juggling separate browser tabs for timers, ambient audio, lofi streams, and notes.
+- **Core Thesis:** Remove tab switching and setup overhead so a user can open the app and start a focus block in seconds.
 
-### 1.2 The Solution: AuraLeaf
-**AuraLeaf** is an ambient focus sanctuary and productivity workstation. It merges:
-1. **Curated Biophilic Soundscapes & Noise Generators** (Mountain Wind, Ocean Waves, Forest Birds, Rainfall, and White/Brown noise).
-2. **A Floating, Draggable Timeboxing System** (Pomodoro Timer with synthesized Web Audio chimes).
-3. **Single-Task Context Injection** (automatically surfaces the highest-priority to-do directly onto the timer).
-4. **Distraction-Free Visuals** (WebGL viscous liquid ripple physics and automatic Zen Mode dimming).
-5. **Local-First Privacy Architecture** (zero onboarding friction, no logins, zero backend telemetry, instant load).
-
-```
-+-----------------------------------------------------------------------------------+
-|                                 AuraLeaf Vision                                   |
-|                                                                                   |
-|    Sensory Immersion      Modular Utility       Cognitive Ergonomics    Zero Gate |
-|   (Biophilic Sounds &     (Timer, Tasks, Notes, (Zen Auto-Dimming &     (Local    |
-|    Water Physics)         Draggable YouTube)     Inactivity Conceal)     First)   |
-+-----------------------------------------------------------------------------------+
-```
+> **Portfolio Screen Slot 1 — Hero Composite:**  
+> Display a 2-device mockup on the portfolio canvas: **Desktop (`1440px`)** in the *Forest* or *Rain* scene with the Timer showing `"Focusing on: Review HCI lecture notes"`, paired with **Mobile (`390px`)** showing the anchored Timer and 5-item thumb-zone dock.
 
 ---
 
-## 2. Product Design Thinking Framework
+### 2. The Challenge — Tab Sprawl During Study Blocks
+Entering a typical study session required coordinating four or five separate tools: a web timer, a YouTube stream, an ambient sound generator, a to-do app, and a scratchpad.
 
-The development of AuraLeaf followed the Stanford d.school **5-Stage Design Thinking Framework**:
+- **Context-Switching Exit Ramps:** Switching tabs simply to check remaining time or jot down a transient thought repeatedly pulled attention into unrelated feeds and messages.
+- **Project-Tool Overload:** General productivity tools like Notion or Todoist surface full backlogs, tags, and workspace settings—creating friction when a user only needs one clear task for the next 25 minutes.
+- **Audio & Visual Friction:** Balancing separate YouTube streams and ambient tracks across tabs caused volume mismatches, while rigid desktop-only layouts failed on tablets and phones.
 
-```mermaid
-flowchart LR
-    A["1. EMPATHIZE\nUser Interviews\nFriction Analysis\nCognitive Fatigue"] --> B["2. DEFINE\nProblem Statements\nPersonas (Alex, Maya)\nHMW Formulations"]
-    B --> C["3. IDEATE\nBiophilic Glassmorphism\nDesktop Dock Paradigm\nZero-Latency Audio"]
-    C --> D["4. PROTOTYPE\nMVP Gift Prototype\nModular Desk System\nZen Mode Engine"]
-    D --> E["5. TEST & REFINE\nUX Laws (Hick's, Fitts's)\nColor Harmony (#4ade80)\nFluid Ergonomics"]
-```
-
-### Stage 1: Empathize (User Research & Friction Analysis)
-We conducted qualitative user interviews with 15 remote software engineers, 12 university STEM students, and 8 neurodivergent (ADHD) knowledge workers. Four pervasive pain points emerged:
-
-1. **Tab Switching as an Escape Hatch**: When users switch tabs to change a song or check their timer, 68% end up clicking on Reddit, Twitter, or Discord.
-2. **Overwhelming Task Trackers**: Traditional project tools (Jira, Notion, Asana) present deep backlogs and metadata fields, inducing anxiety rather than clarity.
-3. **Visual Fatigue in Night Sessions**: Harsh contrast and bright UI elements cause eye strain during 3-hour late-night study marathons.
-4. **Audio Discordance**: Juggling YouTube audio with separate ambient noise sites causes volume imbalances and browser audio clipping.
-
-### Stage 2: Define (POV, Personas & HMW Statements)
-
-#### Point of View (POV)
-> *"A mentally fatigued student or deep-work professional needs an integrated, calming study environment that automatically handles background acoustics, task prioritization, and timeboxing, so they can achieve deep flow without feeling overwhelmed by complex project management tools."*
-
-#### How Might We (HMW) Statements
-- **HMW 1**: How might we present a comprehensive productivity toolset without visually overwhelming the user?
-- **HMW 2**: How might we remind the user of their immediate priority without showing a stressful mountain of tasks?
-- **HMW 3**: How might we make the workspace feel alive and tactile rather than sterile and static?
-- **HMW 4**: How might we ensure instant access without login friction or data privacy concerns?
-
-### Stage 3: Ideate (Biophilic Design & Desk Ergonomics)
-During ideation, we explored several interaction models:
-- **Discarded Concept A**: A traditional 3-column dashboard (Notion-like). *Rejected*: Felt like "work" instead of a "sanctuary".
-- **Discarded Concept B**: A complex sound mixer with 40 individual volume sliders (e.g., rustling leaves, distant thunder, train tracks). *Rejected*: Users spent 15 minutes tweaking audio knobs instead of studying (Decision Paralysis).
-- **Winning Concept**: An **Ambient Operating System** featuring a minimalist central stage, an OS-inspired bottom dock, modular draggable tools, and a tactile fluid canvas.
-
-### Stage 4: Prototype (Evolutionary Milestone Journey)
-- **v1.0 (MVP Foundation)**: Began as a lightweight ambient gift app featuring fixed audio files and a basic counter.
-- **v1.5 (Draggable Modular Architecture)**: Integrated `react-draggable` to allow users to position their timer and media player anywhere on their screen.
-- **v2.0 (Integrated Focus Suite)**: Added the unified Collapsible Sidebar (To-Do & Pastel Sticky Notes), WebGL viscous fluid ripples, synthesized C-Major Web Audio bell chimes, and automatic Zen Mode inactivity concealment.
-
-### Stage 5: Test & UX Principles Applied
-
-```
-+-----------------------------------------------------------------------------------------+
-|                               Applied Laws of UX in AuraLeaf                             |
-+--------------------------+--------------------------------------------------------------+
-| Law                      | Implementation in AuraLeaf                                   |
-+--------------------------+--------------------------------------------------------------+
-| Hick's Law               | Primary dock displays only 4 core controls (Ambience, Sound, |
-| (Decision Time)          | Mute, Overflow). Advanced tools stay in the popover.         |
-+--------------------------+--------------------------------------------------------------+
-| Fitts's Law              | Large, prominent central play buttons; interactive targets   |
-| (Target Acquisition)     | have invisible 44px hitboxes via `::after` pseudo-elements.  |
-+--------------------------+--------------------------------------------------------------+
-| Jakob's Law              | Adopts universal Pomodoro conventions (25m Focus / 5m Rest),  |
-| (Familiar Expectations)  | standard hotkeys (`Space` to toggle, `R` to reset).          |
-+--------------------------+--------------------------------------------------------------+
-| Miller's Law             | Task banner displays exactly ONE active priority item on the |
-| (Working Memory 7+/-2)   | timer, preventing cognitive overload from full to-do lists.  |
-+--------------------------+--------------------------------------------------------------+
-| Aesthetic-Usability Effect| Calming glassmorphism, fluid water ripples, and unified     |
-|                          | neon mint accents (`#4ade80`) induce positive psychological   |
-|                          | affect, increasing user frustration tolerance.               |
-+--------------------------+--------------------------------------------------------------+
-```
+> **Portfolio Screen Slot 2 — Flow Comparison Diagram:**  
+> A minimal horizontal diagram comparing `5 Separate Tabs (Timer + YouTube + Noise + Tasks + Notes) -> Context-Switching Loop` against `1 Single-Screen Workspace (Zero Login, Instant Start)`.
 
 ---
 
-## 3. Product Requirements Document (PRD)
+### 3. The Core UX Pivot — Dropping Free-Floating V1 Widgets
+The most consequential design change happened between V1 and V2:
 
-### 3.1 Target Audience & User Personas
+- **What Failed in V1:** V1 treated the viewport like an open desktop where tasks, sticky notes, audio controls, and the timer all floated independently. In practice, dragging and arranging panels became its own distraction—replacing tab clutter with window-management clutter and breaking down on narrower viewports.
+- **What Changed in V2:** I restructured the workspace around **progressive disclosure** and **device ergonomics**:
+  1. **Unified Slide-Out Drawer & Mobile Sheets:** Consolidated `To Do` and `Notes` into a single right-hand glass drawer on Desktop/Tablet and swipe-to-dismiss Bottom Sheets on Mobile (`MobileBottomSheet.jsx`).
+  2. **5-Action Primary Dock (`Scene`, `Ambience`, `Tasks`, `Mixer`, `More`):** Kept the primary dock focused on immediate study actions (`Tasks` promoted to 1-tap access) while grouping secondary utilities (`Notes`, `YouTube`, `Focus Mode`, `Ripple On/Off`, `Reset Layout`, `Minimize Dock`) inside the `"More"` popover.
+  3. **Tablet Canvas Reflow (`768px–1150px`):** Opening the right drawer shifts the Timer card and Bottom Dock to the center of the remaining workspace width (`calc((100% - 310px) / 2)`), preventing the drawer from covering dock controls.
 
-#### Persona 1: Alex Chen (The ADHD / Exam Cram Student)
-- **Age**: 21 | **Major**: Computer Science & Math
-- **Habits**: Studies late at night; easily distracted by background noises in student dorms or coffee shops.
-- **Needs**: Needs brown/white noise to mask speech frequencies, needs a hard timebox (25 min) to prevent doom-scrolling, and needs one clear task at a time.
-- **AuraLeaf Solution**: Uses the Mountain Wind or Brown Noise loop, pins a single calculus problem onto the timer, and hits `Space` to enter Zen Mode.
-
-#### Persona 2: Maya Lin (The Remote Product Designer)
-- **Age**: 29 | **Role**: Senior UX Consultant
-- **Habits**: Spends 6-8 hours daily in Figma and design docs; experiences sensory fatigue from notification badges.
-- **Needs**: An ambient secondary monitor setup featuring soothing background ocean visuals, lofi music integration, and quick-access sticky notes.
-- **AuraLeaf Solution**: Opens AuraLeaf on her secondary display, loads a lofi study stream via the floating YouTube widget, and uses pastel sticky notes for design critique checklists.
+> **Portfolio Screen Slot 3 — V1 vs. V2 Before/After Split:**  
+> **Left:** V1 overlapping floating-widget layout. **Right:** V2 Desktop (`1440px`) with the `To Do | Notes` drawer open cleanly on the right, annotated with 3 callouts: `(1) Consolidated right drawer`, `(2) 5-action primary dock`, `(3) "More" popover for secondary tools`.
 
 ---
 
-### 3.2 Functional Requirements Matrix
+### 4. Key Interaction & Craft Decisions
 
-| ID | Module | Feature Description | Acceptance Criteria |
-| :--- | :--- | :--- | :--- |
-| **FR-01** | **Ambience Engine** | 4 Curated Ambient Scenes | Provides Mountain, Ocean, Forest, and Rain. Cycling scenes updates the background image, color overlay, and triggers the corresponding audio loop. |
-| **FR-02** | **Audio Controller** | Dedicated Soundscapes Menu | Modal popover displaying 5 noise profiles with individual play/pause toggles and a master volume slider (0% to 100%). Mutual exclusivity ensures only one soundscape plays at a time. |
-| **FR-03** | **Interactive Canvas** | WebGL Fluid Water Ripples | Interactive viscous water ripples powered by `jquery.ripples`. Clicking or dragging creates organic honey-like refractions. Can be toggled on/off in the overflow menu. |
-| **FR-04** | **Focus Timer** | Dual-Mode Pomodoro Engine | Supports Focus and Short Break intervals. Interval increment/decrement by +/- 5 mins (min 1m, max 120m). Full keyboard shortcut support (`Space`, `R`). |
-| **FR-05** | **Audio Synthesis** | Web Audio API Chime | At 00:00, plays a harmonic C-Major triad (C5: 523.25Hz, E5: 659.25Hz, G5: 783.99Hz) with linear attack and exponential decay using `AudioContext`. |
-| **FR-06** | **Task Binding** | Single-Task Context Injection | Automatically retrieves the first incomplete item from `auraleaf-todos` and displays "Focusing on: [Task Name]" inside the active timer card. |
-| **FR-07** | **Productivity Sidebar**| Collapsible Dual-Tab Drawer | Smooth slide-in sidebar housing To-Do List and Pastel Sticky Notes. State persists in browser `localStorage`. Does not obstruct the central workspace. |
-| **FR-08** | **Sticky Notes** | Multi-Color Pastel Scratchpad | Support for notes with 4 calming pastel shades (Yellow, Mint, Sky Blue, Lavender). Notes feature auto-expanding textareas, color pickers, and deletion. |
-| **FR-09** | **Media Player** | Floating YouTube Widget | Draggable modal window with drag handle (`.yt-header`), URL input, embedded video playback via `react-player`, and quick "Change Video" action. |
-| **FR-10** | **Zen Mode** | Distraction-Free Inactivity Hide | When timer is active, UI auto-dims background. After 3 seconds of inactivity, dock and headers fade to 0 opacity. Moving mouse instantly restores controls. Manual toggle supported. |
+#### A. Single-Task Focus Injection (Reducing Backlog Anxiety)
+Rather than keeping an entire task list on screen while the clock runs, `Timer.jsx` listens for `todos-updated` events and pulls **only the first incomplete task** from `localStorage` into a clickable `"Focusing on: …"` pill on the Timer card. Clicking the pill opens the `To Do` drawer, where tasks support inline editing (`Enter` to save, `Escape` to cancel, automatic focus return).
 
----
+> **Portfolio Screen Slot 4A:** Tight crop of the Timer's `"Focusing on: …"` pill connected to the top unchecked item in the `To Do` drawer (showing inline edit state).
 
-### 3.3 Non-Functional Requirements (NFRs)
+#### B. Inactivity-Driven Focus Mode (Zero-Chrome Immersion)
+Starting the timer dims the background scene (`.dim-overlay.active`). After 3 seconds without mouse, keyboard, or touch activity, the top `AuraLeaf` badge, drawer, and dock fade out (`opacity: 0`) so only the countdown remains. Moving the cursor, pressing a key, or tapping restores controls immediately, alongside an explicit manual `Focus Mode` toggle (`Exit Focus Mode` pill).
 
-1. **Performance**:
-   - Initial bundle size under 100 kB gzipped (achieved: 83.54 kB JS, 4.87 kB CSS).
-   - Fluid 60 FPS water ripple rendering without CPU thermal throttling.
-   - Zero audio stuttering or playback memory leaks on scene transitions.
-2. **Privacy & Offline Resilience**:
-   - 100% Client-Side. No telemetry, no third-party trackers, no cookie banners required.
-   - All state (`auraleaf-todos`, `auraleaf-notes`) stored in `localStorage`.
-   - Core audio files bundled locally in `/src/assets/sounds/`—functional offline without active internet.
-3. **Accessibility (WCAG 2.1 AA)**:
-   - High-contrast focus rings (`outline: 2px solid #4ade80; outline-offset: 2px`) for keyboard navigators.
-   - Minimum 44x44px hitboxes for all interactive touch targets.
-   - Semantic HTML and ARIA labels on all modal dismiss and audio toggle buttons.
-4. **Color Integrity**:
-   - Strict adherence to the unified palette: Background Slate (`#0f172a`), Primary Glass (`rgba(255,255,255,0.1)`), Accent Mint Green (`#4ade80`).
+> **Portfolio Screen Slot 4B:** Side-by-side comparison of the **Active Workspace** vs. **Focus Mode (3s idle — dimmed canvas + numerals only)**.
+
+#### C. Fast Sensory Setup Without Mixer Paralysis
+Multi-slider ambient apps often trap users in tweaking audio levels instead of starting work. AuraLeaf separates quick atmosphere from fine control:
+- **1-Click `Scene` Cycling:** Cycles paired photography, overlay contrast, and audio (`Mountain`, `Ocean`, `Forest`, `Rain`).
+- **`Ambience` (`Soundscapes`) Modal:** Lets users switch among 5 loops (`White/Brown Noise`, `Mountain Wind Noise`, `Ocean Waves`, `Forest Bird Noise`, `Rainfall`) with mutually exclusive playback so tracks never clash.
+- **`Mixer` Control:** Isolates `Master Volume` and `Mute audio` (shared across ambient loops and the YouTube player).
+- **Zero-Asset Web Audio Chime:** When the countdown reaches `00:00`, `Timer.jsx` synthesizes a gentle C-Major triad (`C5: 523.25Hz`, `E5: 659.25Hz`, `G5: 783.99Hz`) via the native `AudioContext`, eliminating network lag or broken audio files offline.
+
+> **Portfolio Screen Slot 4C:** `Soundscapes` modal open alongside the `"More"` popover, highlighting the unified dark-slate glass surface and `#4ade80` active states.
+
+#### D. Comfortable Multi-Line Notes Capture
+Pastel sticky notes (`StickyNotes.jsx`) auto-grow smoothly from `104px` up to `240px` before enabling a subtle dark-ink scrollbar (`overflow-y: auto`), keeping newly inserted newlines scrolled into view inside both the desktop drawer and mobile bottom sheets.
 
 ---
 
-### 3.4 Success Metrics & Key Performance Indicators (KPIs)
+### 5. Device-Adaptive Architecture (`useAdaptiveDevice`)
+Building the React frontend directly allowed adapting **interaction models** per viewport rather than simply shrinking desktop containers:
 
-```
-+-----------------------------------------------------------------------------------+
-|                        Product KPIs & Measurement Strategy                         |
-+-----------------------------------+-----------------------------------------------+
-| Metric                            | Target Benchmark                              |
-+-----------------------------------+-----------------------------------------------+
-| Pomodoro Session Completion Rate  | > 75% of started 25-minute cycles reach 00:00 |
-| Average Daily Focus Time          | >= 50 minutes per active user day             |
-| Zen Mode Engagement               | > 60% of sessions utilize Zen auto-dimming    |
-| First-Time Time-to-Focus (TTF)    | < 5 seconds from landing page to timer start  |
-| 30-Day Return Retention           | >= 40% organic return rate                    |
-+-----------------------------------+-----------------------------------------------+
-```
+- **Mobile Anchored Workspace (`<768px`):** Disables free-dragging (`react-draggable`), anchors the Timer card, converts `To Do | Notes`, `Soundscapes`, `Mixer`, and `YouTube` into `82dvh` swipeable Bottom Sheets, and enforces `44×44px` touch hitboxes via `::after` pseudo-elements.
+- **Persistent Mobile Media Mini-Bar:** Minimizing the `YouTube` bottom sheet keeps `ReactPlayer` mounted behind a compact `YouTube Stream Active` pill above the dock so study audio continues uninterrupted while checking tasks or notes.
+- **Adaptive WebGL Ripple Throttling:** Interactive liquid ripples (`jquery.ripples`) run at `384px` resolution on Desktop and `256px` on Tablet, and disable automatically on Mobile (`resolution: 0`) to preserve battery and frame rate.
+
+> **Portfolio Screen Slot 5 — 3-Phone Mobile Row (`390×844`):**  
+> **(1)** Anchored Timer + 5-item thumb-zone dock (`38px` active icon pill) · **(2)** `Notes` Bottom Sheet with multi-line pastel sticky note & `To Do | Notes` toggle · **(3)** Persistent `YouTube Stream Active` mini-bar above the dock + `"More"` popover open cleanly on the right.
 
 ---
 
-## 4. User Flow & Information Architecture
+### 6. Unified Visual & Token System
+All workspace surfaces share a single set of CSS custom properties in [src/App.css](src/App.css):
 
-### 4.1 Information Architecture Map
+| Token / Role | Value | Usage |
+| :--- | :--- | :--- |
+| `--bg-base` | `#111822` | Neutral smoked-slate backdrop |
+| `--text-primary` / `--text-secondary` / `--text-muted` | `#f8fafc` (`100%` / `74%` / `52%`) | Primary headings, inactive labels, helper captions |
+| `--surface-glass` (single surface for every panel) | `rgba(18, 24, 33, 0.56)` + `blur(22px)` + `1px` `rgba(255,255,255,0.16)` border | Timer card, top `AuraLeaf` badge, dock, `"More"` popover, `To Do / Notes` sidebar, `Soundscapes` / `Mixer`, `YouTube` widget, bottom sheets, landing card |
+| `--text-on-accent` | `#0f172a` | Text on `#4ade80` controls |
+| `--accent` / `--accent-soft` / `--accent-border` | `#4ade80` (`100%` / `16%` / `36%`) | Leaf emblem, active indicators, Play/Add actions, keyboard focus rings |
+| Pastel Note Swatches | Yellow, Mint, Sky, Pink (`0.95` alpha) + `#1e293b` ink | Tactile physical-note contrast inside the dark glass drawer |
+| Typography | `Outfit` + `font-variant-numeric: tabular-nums` | Prevents horizontal digit jitter during 1-second timer ticks |
 
-```
-AuraLeaf Application
-│
-├── 1.0 Landing Page (Entry Screen)
-│   ├── 1.1 Brand Emblem & Title (Leaf icon + AuraLeaf typography)
-│   ├── 1.2 Value Proposition Statement
-│   └── 1.3 Primary CTA Button ("Start Studying")
-│
-└── 2.0 Study Mode Workspace (Main Canvas)
-    ├── 2.1 Top Left Brand Badge (Click to return to Landing Page)
-    ├── 2.2 Dynamic Background Canvas (WebGL Ripper + Dimming Overlay)
-    ├── 2.3 Central Draggable Focus Card (Timer)
-    │   ├── 2.3.1 Mode Switcher (Focus vs. Short Break)
-    │   ├── 2.3.2 Time Adjustment (+/- 5 min buttons)
-    │   ├── 2.3.3 Dynamic Task Pill ("Focusing on: ...")
-    │   ├── 2.3.4 Play/Pause & Reset Controls (Space / R hotkeys)
-    │   └── 2.3.5 Session Counter
-    ├── 2.4 Control Dock (Fixed Bottom)
-    │   ├── 2.4.1 Ambience Quick Cycle (Mountain -> Ocean -> Forest -> Rain)
-    │   ├── 2.4.2 Soundscape Controller Modal Trigger
-    │   ├── 2.4.3 Master Mute / Unmute Toggle
-    │   └── 2.4.4 Overflow Menu ("...")
-    │       ├── 2.4.4.1 Notes Drawer Toggle
-    │       ├── 2.4.4.2 To-Do Drawer Toggle
-    │       ├── 2.4.4.3 YouTube Widget Toggle
-    │       ├── 2.4.4.4 Focus / Zen Mode Toggle
-    │       ├── 2.4.4.5 Water Ripples Toggle (On / Off)
-    │       ├── 2.4.4.6 Reset Layout Coordinates
-    │       └── 2.4.4.7 Minimize Dock
-    ├── 2.5 Collapsible Tools Sidebar
-    │   ├── 2.5.1 Tab Selector (To-Do vs. Notes)
-    │   ├── 2.5.2 To-Do Panel (Input, Active list, Delete, Check)
-    │   └── 2.5.3 Sticky Notes Panel (Add note, Pastel palette, Textarea)
-    └── 2.6 Floating Draggable YouTube Widget
-        ├── 2.6.1 Drag Handle Bar
-        ├── 2.6.2 URL Paste Input & Load
-        └── 2.6.3 Embedded Video Player & Reset Button
-```
+> **Portfolio Screen Slot 6 — Compact Token Strip:**  
+> One horizontal strip showing the 3 slate-glass elevation tiers, `#4ade80` accent, 4 pastel note fills with `#1e293b` ink, and `Outfit` (`tabular-nums`) timer numerals.
 
 ---
 
-### 4.2 End-to-End User Journey (Mermaid Flowchart)
-
-```mermaid
-flowchart TD
-    Start(["User visits auraleaf.vercel.app"]) --> LP["Landing Page\n(Brand Badge, Background Art, Slogan)"]
-    LP --> ClickStart["Clicks 'Start Studying'"]
-    
-    ClickStart --> Workspace["Enters Study Mode Workspace\n(Default: Mountain Ambience)"]
-    
-    Workspace --> SetupChoice{"User Preparation Action"}
-    
-    SetupChoice -->|"A: Configure Sound"| OpenAudio["Opens Sound Controller\nSelects Brown Noise / Adjusts Volume"]
-    SetupChoice -->|"B: Add Tasks"| OpenSidebar["Opens Sidebar (To-Do Tab)\nAdds 'Draft Architecture Doc'"]
-    SetupChoice -->|"C: Start Immediately"| FocusTimer["Focuses on Central Timer"]
-    
-    OpenAudio --> FocusTimer
-    OpenSidebar --> TaskSync["Task Auto-Syncs into Timer:\n'Focusing on: Draft Architecture Doc'"]
-    TaskSync --> FocusTimer
-    
-    FocusTimer --> StartSession["Presses Spacebar or Clicks Play"]
-    
-    StartSession --> SessionActive{"Timer Active (25m Countdown)"}
-    
-    SessionActive --> InactivityCheck["3 Seconds of Inactivity Detected"]
-    InactivityCheck --> ZenActive["Zen Mode Engaged:\nBackground Dims (Overlay 0.6)\nDock & Badge Fade to 0 Opacity"]
-    
-    ZenActive --> WorkFlow["Deep Work Flow State\n(Zero Distractions)"]
-    
-    WorkFlow --> UserMovesMouse["User Moves Mouse or Types"]
-    UserMovesMouse --> ZenDisengages["Chrome Restores Instantly\n(Timer Remains Running)"]
-    ZenDisengages --> WorkFlow
-    
-    WorkFlow --> TimerZero["Timer Hits 00:00"]
-    TimerZero --> PlayChime["Web Audio Synthesizer\nPlays C-Major Triad (523Hz, 659Hz, 783Hz)"]
-    PlayChime --> IncrementSession["Sessions Completed Counter +1"]
-    IncrementSession --> SwitchRest["Switches Tab to 'Short Break' (5m)"]
-    
-    SwitchRest --> EndChoice{"Next Action"}
-    EndChoice -->|"Take Break"| StartSession
-    EndChoice -->|"Exit App"| ClickBadge["Clicks AuraLeaf Badge -> Returns to Landing Page"]
-```
+### 7. Shipped Reality, Trade-Offs & Next Validation Step
+- **What Shipped:** Live client-side web app at [auraleaf.vercel.app](https://auraleaf.vercel.app) with a `<95 kB` gzipped JS+CSS production bundle, offline-resilient `localStorage` persistence, synthesized Web Audio alerts, and automated component/responsive tests covering Desktop (`1440px`), Tablet (`768px`), and Mobile (`390px`).
+- **Intentional Trade-Off:** Selected `localStorage` over user accounts and cloud sync so anyone can open the page and start a focus block immediately—accepting single-device persistence in exchange for zero sign-up drop-off.
+- **Planned Validation:** Run a 5-student task-based observation comparing AuraLeaf V2 against a multi-tab setup, measuring time-to-timer-start, mid-session scene switching frequency, and whether single-task binding reduces list-checking during focus intervals.
 
 ---
 
-### 4.3 Application State Transition Machine
+## Part 2: System Architecture & Flows
 
-```mermaid
-stateDiagram-v2
-    [*] --> Landing_View
-    
-    Landing_View --> Study_Workspace: Click 'Start Studying'
-    Study_Workspace --> Landing_View: Click 'AuraLeaf' Header Badge
-    
-    state Study_Workspace {
-        [*] --> Idle_Ready
-        
-        Idle_Ready --> Audio_Menu_Open: Click Headphones Icon
-        Audio_Menu_Open --> Idle_Ready: Click 'X' / Click Outside
-        
-        Idle_Ready --> Sidebar_Open: Toggle Notes / To-Do
-        Sidebar_Open --> Idle_Ready: Click 'X' Close Tab
-        
-        Idle_Ready --> YouTube_Active: Toggle YouTube
-        YouTube_Active --> Idle_Ready: Close YouTube Widget
-        
-        Idle_Ready --> Timer_Counting: Press Space / Click Play
-        
-        state Timer_Counting {
-            [*] --> Normal_Active
-            Normal_Active --> Zen_Mode_Active: 3s Inactivity / Manual Toggle
-            Zen_Mode_Active --> Normal_Active: Mouse Move / Keypress (Auto)
-            Zen_Mode_Active --> Normal_Active: Click 'Exit Focus Mode' (Manual)
-        }
-        
-        Timer_Counting --> Idle_Ready: Click Pause / Space
-        Timer_Counting --> Break_Phase: Countdown Reaches 00:00 (Chime)
-        Break_Phase --> Timer_Counting: Start Break Timer
-    }
-```
-
----
-
-## 5. Chosen vs. Not Chosen Paths (Decision Log & Trade-offs)
-
-During product design and technical execution, critical forks were evaluated. The table below documents the design and engineering trade-offs:
-
-```
-+-------------------------------------------------------------------------------------------------------+
-|                                    Strategic Architectural Decision Log                               |
-+------------------------+--------------------------+-----------------------+---------------------------+
-| Dimension              | Chosen Path              | Not Chosen Path       | Rationale & Impact        |
-+------------------------+--------------------------+-----------------------+---------------------------+
-| 1. Storage & Auth      | Local-First Architecture | Cloud Database        | CHOSEN: Zero sign-up,     |
-|                        | (Browser `localStorage`) | (Supabase / Firebase) | zero latency, 100% user   |
-|                        |                          | with User Accounts    | privacy, offline support. |
-|                        |                          |                       | REJECTED: Cloud auth adds |
-|                        |                          |                       | onboarding drop-off of    |
-|                        |                          |                       | 35-50% for study tools.   |
-+------------------------+--------------------------+-----------------------+---------------------------+
-| 2. Audio Chime         | Web Audio API Oscillator | Downloaded MP3 Asset  | CHOSEN: Synthesized C-Maj |
-|                        | Synthesis (Code-Only)    | (e.g. `chime.mp3`)    | chord has 0 network lag,  |
-|                        |                          |                       | 0 asset failure, 0 bytes. |
-|                        |                          |                       | REJECTED: MP3 files can   |
-|                        |                          |                       | fail to load on flaky     |
-|                        |                          |                       | campus Wi-Fi connections. |
-+------------------------+--------------------------+-----------------------+---------------------------+
-| 3. Workspace Layout    | Floating Dock +          | Fixed Multi-Column    | CHOSEN: High user agency; |
-|                        | Draggable Floating Cards | Grid Dashboard        | users position timer &    |
-|                        | + Collapsible Drawers    | (e.g., Trello/Dashy)  | video to complement their |
-|                        |                          |                       | specific screen setup.    |
-|                        |                          |                       | REJECTED: Rigid grids     |
-|                        |                          |                       | feel boxed in and busy.   |
-+------------------------+--------------------------+-----------------------+---------------------------+
-| 4. Focus UI Behavior   | Dynamic Zen Mode         | Static Persistent UI  | CHOSEN: Inactivity-based  |
-|                        | (Auto-Dimming Canvas &   | (Always Visible)      | fading eliminates visual  |
-|                        | Inactivity Auto-Fade)    |                       | noise during deep focus.  |
-|                        |                          |                       | REJECTED: Static UI keeps |
-|                        |                          |                       | eyes darting to menus.    |
-+------------------------+--------------------------+-----------------------+---------------------------+
-| 5. Tactile Background  | WebGL Viscous Liquid     | Looping 4K MP4 Video  | CHOSEN: Fluid interaction |
-|                        | Ripples (`jquery.ripples`| Canvas or Static      | provides sensory fidget   |
-|                        | on optimized JPEG)       | CSS Gradient          | relief without burning    |
-|                        |                          |                       | 200MB video streaming data|
-|                        |                          |                       | or draining laptop battery|
-+------------------------+--------------------------+-----------------------+---------------------------+
-| 6. Visual Brand Palette| Deep Slate (`#0f172a`) + | Stark Monochrome      | CHOSEN: Dark slate drops  |
-|                        | Frosted Glass + Uniform  | Black/White or Heavy  | OLED power draw and eye   |
-|                        | Mint Accent (`#4ade80`)  | Cyberpunk Neon Purple | fatigue; mint provides a  |
-|                        |                          |                       | high-visibility calming   |
-|                        |                          |                       | biophilic focal point.    |
-+------------------------+--------------------------+-----------------------+---------------------------+
-| 7. Task Integration    | Single Priority Binding  | Full Kanban Board     | CHOSEN: Injects ONLY the  |
-|                        | (First Uncompleted Todo  | Inside Active Timer   | top task into the timer.  |
-|                        | Injected into Timer)     |                       | REJECTED: Full task lists |
-|                        |                          |                       | cause task-switching dread|
-+------------------------+--------------------------+-----------------------+---------------------------+
-```
-
----
-
-## 6. System Architecture & Component Engineering
-
-### 6.1 Component Hierarchy Tree
+### Component Hierarchy
 
 ```mermaid
 graph TD
-    App["App.jsx\n(Root State: hasStarted)"]
-    
-    App -->|hasStarted = false| LP["LandingPage.jsx\n(Hero, Background, Leaf Icon, Start CTA)"]
-    App -->|hasStarted = true| SM["StudyMode.jsx\n(Master Focus Workspace)"]
-    
-    SM --> WRB["WaterRippleBackground.jsx\n(WebGL Ripples Canvas + Scene Overlays)"]
-    SM --> HBB["HeaderBrandBadge\n(Exit Session Button + Lucide Leaf)"]
-    SM --> TM["Timer.jsx (Draggable)\n(Focus/Rest, Web Audio Chime, Space/R Hotkeys)"]
-    SM --> SB["Sidebar.jsx (Collapsible Drawer)"]
-    SM --> YT["YouTubeWidget.jsx (Draggable)\n(ReactPlayer Wrapper + Handle)"]
-    SM --> CD["ControlDock\n(Ambience Cycler, Sound Controller, Mute, Overflow)"]
-    SM --> NM["NoiseMenu.jsx (Modal)\n(5 Noise Profiles + Master Slider)"]
-    
-    SB --> TL["TodoList.jsx\n(LocalStorage 'auraleaf-todos')"]
-    SB --> SN["StickyNotes.jsx\n(LocalStorage 'auraleaf-notes' + Pastel Palette)"]
+    App["App.jsx\n(Entry state: hasStarted)"]
+    App -->|false| LP["LandingPage.jsx\n(Hero portal & Start CTA)"]
+    App -->|true| SM["StudyMode.jsx\n(Scene, Audio, Zen Mode & Dock state)"]
+
+    SM --> WRB["WaterRippleBackground\n(Scene backdrop + adaptive WebGL ripples)"]
+    SM --> TM["Timer.jsx\n(Focus/Break, Web Audio C-Major chime, Space/R)"]
+    SM --> SB["Sidebar.jsx\n(Desktop/Tablet drawer or MobileBottomSheet)"]
+    SM --> YT["YouTubeWidget.jsx\n(Draggable player or Mobile Sheet + mini-bar)"]
+    SM --> NM["NoiseMenu.jsx\n(Soundscapes & Master Mixer)"]
+
+    SB --> TL["TodoList.jsx\n('auraleaf-todos' + inline editing)"]
+    SB --> SN["StickyNotes.jsx\n('auraleaf-notes' + auto-scroll pastel notes)"]
 ```
 
-### 6.2 Data & Event Flow Topology
-AuraLeaf employs a decoupled event-driven pattern for cross-widget synchronization without heavy third-party state libraries:
+### Study Session User Flow
 
-1. **Custom Event Channel (`todos-updated`)**:
-   - When a user adds, toggles, or deletes a task in `TodoList.jsx`, it commits to `localStorage` and dispatches `window.dispatchEvent(new Event('todos-updated'))`.
-   - `Timer.jsx` listens for `todos-updated` and dynamically extracts the first item where `completed === false`.
-2. **Audio Lifecycle Management**:
-   - `audioRefs` in `StudyMode.jsx` stores persistent `HTMLAudioElement` instances lazily.
-   - Guaranteed promise handling (`playPromise.then(() => pause())`) prevents browser console DOMExceptions when audio sources cycle rapidly.
-3. **Draggable Position Reset**:
-   - When the user selects "Reset Layout", a `resetKey` increment cascades to `Timer` and `YouTubeWidget`, triggering a manual DOM `style.transform = 'translate(0px, 0px)'` override to bypass stale coordinate refs.
+```mermaid
+flowchart TD
+    Start(["Open AuraLeaf"]) --> LP["Landing Page\n(Click 'Start Studying')"]
+    LP --> Workspace["Study Mode Workspace\n(Default: Mountain scene)"]
 
-### 6.3 Web Audio Synthesizer Engine
-Rather than loading an external MP3 file for timer completion, `Timer.jsx` uses the browser's native **Web Audio API**:
-```javascript
-// Harmonic C-Major Triad (C5, E5, G5)
-const playChime = () => {
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContext) return;
-  const ctx = new AudioContext();
-  
-  const playTone = (freq, startTime, duration) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, ctx.currentTime + startTime);
-    
-    // Soft bell attack (0 to 0.4 in 50ms) with exponential decay
-    gain.gain.setValueAtTime(0, ctx.currentTime + startTime);
-    gain.gain.linearRampToValueAtTime(0.4, ctx.currentTime + startTime + 0.05);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startTime + duration);
-    
-    osc.start(ctx.currentTime + startTime);
-    osc.stop(ctx.currentTime + startTime + duration);
-  };
+    Workspace --> Prep{"Optional Setup"}
+    Prep -->|"Cycle Scene / Open Ambience"| Audio["Select Soundscape & Volume"]
+    Prep -->|"Open Tasks / Notes"| Tasks["Add Task in Drawer\n(First open task binds to Timer)"]
+    Prep -->|"Start Immediately"| TimerReady["Timer Card Ready (25:00)"]
 
-  playTone(523.25, 0, 2.0);    // C5
-  playTone(659.25, 0.15, 2.5); // E5
-  playTone(783.99, 0.3, 3.0);  // G5
-};
+    Audio --> TimerReady
+    Tasks --> TimerReady
+
+    TimerReady --> Run["Click Play or Press Space"]
+    Run --> IdleCheck{"3s Inactivity?"}
+    IdleCheck -->|Yes| Zen["Focus Mode\n(Dimmed canvas; dock & badge fade out)"]
+    IdleCheck -->|No| Run
+    Zen -->|"Mouse / Key / Tap"| Run
+
+    Run --> Done["00:00 Reached\n(Synthesized C-Major Chime + Session +1)"]
+    Done --> Break["Switch to Short Break (5:00)"]
 ```
 
 ---
 
-## 7. Web App Screen Wireframes & UI Breakdowns
+## Part 3: Lean Product Requirements Document (PRD)
 
-### Screen 1: Landing Page (The Entry Portal)
-*Purpose:* Establish an immediate sense of calm, communicate the value proposition, and provide a single frictionless entry point.
-
-```
-+-----------------------------------------------------------------------------------------+
-| [Background Image: Foggy Alpine Mountain Forest with subtle dark gradient overlay]      |
-|                                                                                         |
-|                                                                                         |
-|                                                                                         |
-|                         +-------------------------------------+                         |
-|                         |         ( * ) Leaf Icon [#4ade80]   |                         |
-|                         |              AuraLeaf               |                         |
-|                         |                                     |                         |
-|                         |     Your Unified Study Space.       |                         |
-|                         |                                     |                         |
-|                         |  Eliminate distractions. Lock in.   |                         |
-|                         |            Achieve more.            |                         |
-|                         |                                     |                         |
-|                         |       +---------------------+       |                         |
-|                         |       |  [>] Start Studying |       |                         |
-|                         |       +---------------------+       |                         |
-|                         +-------------------------------------+                         |
-|                                                                                         |
-|                                                                                         |
-|                                                                                         |
-+-----------------------------------------------------------------------------------------+
-```
-
----
-
-### Screen 2: Study Mode Workspace (Default State)
-*Purpose:* The central operating desktop featuring the fluid canvas, floating timer, and bottom dock.
-
-```
-+-----------------------------------------------------------------------------------------+
-| [( * ) AuraLeaf ]                                                    [Top Right Canvas] |
-|                                                                                         |
-|                                                                                         |
-|                             +-------------------------------+                           |
-|                             | [-]                       [x] |                           |
-|                             |      [ Focus ]  [ Break ]     |                           |
-|                             |                               |                           |
-|                             |     (-)    25:00    (+)       |                           |
-|                             |                               |                           |
-|                             |  (o) Focusing on: Chapter 4   |                           |
-|                             |                               |                           |
-|                             |         [ > ]   [ R ]         |                           |
-|                             |                               |                           |
-|                             |       Sessions today: 3       |                           |
-|                             +-------------------------------+                           |
-|                                                                                         |
-|                                                                                         |
-|                                                                                         |
-|                               +---------------------------+                             |
-|                               | [Mountain] | [🎧] | [🔊] | [...] |                             |
-|                               +---------------------------+                             |
-+-----------------------------------------------------------------------------------------+
-```
-
----
-
-### Screen 3: Ambient Sound Controller Modal
-*Purpose:* Allows fine-grained audio selection across curated biophilic soundscapes with volume attenuation.
-
-```
-+-----------------------------------------------------------------------------------------+
-|                                  [ Modal Dimmed Overlay ]                               |
-|                                                                                         |
-|                                 +-----------------------------+                         |
-|                                 | Soundscapes             [X] |                         |
-|                                 +-----------------------------+                         |
-|                                 |                             |                         |
-|                                 | [🎧] White/Brown Noise  [>] |                         |
-|                                 |      Maximum focus          |                         |
-|                                 |                             |                         |
-|                                 | [⛰️] Mountain Wind      [||]|                         |
-|                                 |      For deep focus         |                         |
-|                                 |                             |                         |
-|                                 | [🌊] Ocean Waves        [>] |                         |
-|                                 |      Soothing               |                         |
-|                                 |                             |                         |
-|                                 | [🌲] Forest Birds       [>] |                         |
-|                                 |      Calming                |                         |
-|                                 |                             |                         |
-|                                 | [🌧️] Rainfall           [>] |                         |
-|                                 |      Relaxing               |                         |
-|                                 |                             |                         |
-|                                 | Master Volume           80% |                         |
-|                                 | [==========o==============] |                         |
-|                                 +-----------------------------+                         |
-|                                                                                         |
-+-----------------------------------------------------------------------------------------+
-```
-
----
-
-### Screen 4: Focus Timer & Active Task Display
-*Purpose:* The primary visual anchor for timeboxing and single-task execution.
-
-```
-+-------------------------------------------------------------------+
-| Focus Timer Widget (Draggable Bounds: Viewport)                   |
-|                                                                   |
-|   +-----------------------------------------------------------+   |
-|   |  [-] Minimize Timer                                       |   |
-|   |                                                           |   |
-|   |        +-------------------+  +-------------------+       |   |
-|   |        |   Focus (Active)  |  |    Short Break    |       |   |
-|   |        +-------------------+  +-------------------+       |   |
-|   |                                                           |   |
-|   |          [ -5m ]          25 : 00          [ +5m ]        |   |
-|   |                                                           |   |
-|   |            +------------------------------------+         |   |
-|   |            | Focusing on: Complete CS Assignment |         |   |
-|   |            +------------------------------------+         |   |
-|   |                                                           |   |
-|   |                  +-------+     +-------+                  |   |
-|   |                  |  Play |     | Reset |                  |   |
-|   |                  | (Space|     |  (R)  |                  |   |
-|   |                  +-------+     +-------+                  |   |
-|   |                                                           |   |
-|   |                      Sessions today: 4                    |   |
-|   +-----------------------------------------------------------+   |
-|                                                                   |
-|   [ Minimized Pill State ]:                                       |
-|   +--------------------------+                                    |
-|   |   24:18       [ || ]     |                                    |
-|   +--------------------------+                                    |
-+-------------------------------------------------------------------+
-```
-
----
-
-### Screen 5: Collapsible Sidebar (To-Do & Pastel Sticky Notes)
-*Purpose:* Unified drawer providing frictionless note-taking and task organization.
-
-```
-+-----------------------------------------------------------------------------------------+
-|                                                  | [ To Do ]  [ Notes ]             [X] |
-|                                                  |--------------------------------------|
-|                                                  | [+ Add Note]                         |
-|                                                  |                                      |
-|                                                  | +----------------------------------+ |
-|                                                  | | [o][o][o][o]                 [X] | |
-|                                                  | | (Color Swatches)                 | |
-|                                                  | |----------------------------------| |
-|                                                  | | Remember to test responsive      | |
-|                                                  | | break-points for mobile view.    | |
-|                                                  | |                                  | |
-|                                                  | +----------------------------------+ |
-|                                                  |                                      |
-|                                                  | +----------------------------------+ |
-|                                                  | | [o][o][o][o]                 [X] | |
-|                                                  | |                                  | |
-|                                                  | | Meeting notes with research team | |
-|                                                  | | at 3:00 PM.                      | |
-|                                                  | +----------------------------------+ |
-+-----------------------------------------------------------------------------------------+
-```
-
----
-
-### Screen 6: Draggable Floating YouTube Widget
-*Purpose:* Embedded picture-in-picture player for lofi hip-hop or custom study lectures.
-
-```
-+-----------------------------------------------------------------------------------------+
-|                                                                                         |
-|       +--------------------------------------------------------+                        |
-|       | [::] Drag Handle    [>] YouTube                    [X] |                        |
-|       +--------------------------------------------------------+                        |
-|       |                                                        |                        |
-|       |   +------------------------------------------------+   |                        |
-|       |   |                                                |   |                        |
-|       |   |           Embedded Video Stream                |   |                        |
-|       |   |               (react-player)                   |   |                        |
-|       |   |                                                |   |                        |
-|       |   +------------------------------------------------+   |                        |
-|       |                                                        |                        |
-|       |   +------------------------------------------------+   |                        |
-|       |   | [ Change Video / Enter URL ]                   |   |                        |
-|       |   +------------------------------------------------+   |                        |
-|       +--------------------------------------------------------+                        |
-|                                                                                         |
-+-----------------------------------------------------------------------------------------+
-```
-
----
-
-### Screen 7: Zen Mode (Deep Focus Immersive State)
-*Purpose:* The distraction-free flow state. Activated automatically after 3s of inactivity during an active timer session, or toggled manually.
-
-```
-+-----------------------------------------------------------------------------------------+
-|                                                                                         |
-| [Dim Overlay Active: Background brightness reduced by 60%, blur effect applied]         |
-|                                                                                         |
-|                                                                                         |
-|                                                                                         |
-|                                                                                         |
-|                                                                                         |
-|                                                                                         |
-|                                       21 : 45                                           |
-|                                                                                         |
-|                            Focusing on: Final Capstone                                  |
-|                                                                                         |
-|                                                                                         |
-|                                                                                         |
-|                                                                                         |
-|                                                                                         |
-|                                                                                         |
-| [Dock, Sidebar, Badges, and Secondary Controls Hidden]             [Exit Focus Mode]    |
-+-----------------------------------------------------------------------------------------+
-```
-
----
-
-## 8. Deliverables & Release Artifacts
-
-1. **Production Codebase**:
-   - `src/components/LandingPage.jsx`: The entry experience with unified accent styling.
-   - `src/components/StudyMode.jsx`: The orchestration engine for audio, scenes, ripples, and Zen Mode.
-   - `src/components/Timer.jsx`: Draggable Pomodoro card with Web Audio API chime synthesis.
-   - `src/components/Sidebar.jsx`: Unified sliding drawer managing To-Do and Notes tabs.
-   - `src/components/TodoList.jsx`: Local-first task manager with custom event synchronization.
-   - `src/components/StickyNotes.jsx`: Pastel multi-colored scratchpads with localStorage persistence.
-   - `src/components/YouTubeWidget.jsx`: Draggable video player with handle isolation.
-   - `src/components/NoiseMenu.jsx`: Modal soundscape manager and volume attenuator.
-   - `src/App.css`: Complete responsive design system with glassmorphism, accessibility outlines, and unified green accent (`#4ade80`).
-2. **Design System Tokens**:
-   - Primary Accent: `#4ade80` (Tailwind Green 400).
-   - Base Slate Background: `#0f172a`.
-   - Frosted Glass Panels: `rgba(255, 255, 255, 0.1)` with `backdrop-filter: blur(12px)` and `border: 1px solid rgba(255,255,255,0.15)`.
-   - Pastel Palette: Pale Yellow (`rgba(254, 240, 138, 0.95)`), Mint Green (`rgba(187, 247, 208, 0.95)`), Sky Blue (`rgba(191, 219, 254, 0.95)`), Soft Lavender (`rgba(251, 207, 232, 0.95)`).
-3. **Verified Production Build**:
-   - Verified via `react-scripts build`: compiled successfully with zero syntax warnings or bundle errors (83.54 kB JS / 4.87 kB CSS).
+| Section | Specification |
+| :--- | :--- |
+| **Product Goal** | Provide students and solo deep-work users with a single, zero-login browser tab combining timeboxing, ambient acoustics, single-task focus, and quick capture without window-management clutter. |
+| **Primary Users** | University students and solo builders who study or work in 25–50 minute blocks and lose concentration when switching across separate timer, audio, YouTube, and notes tabs. |
+| **Core Scope (P0)** | **1. Pomodoro Timer:** Focus (`25m` default) & Short Break (`5m` default), `±5 min` adjustments (`1–120m`), `Space` (play/pause) & `R` (reset) shortcuts, synthesized Web Audio C-Major chime, minimize-to-pill mode, session counter.<br>**2. Single-Task Binding & To-Do Drawer:** `localStorage` task CRUD (`auraleaf-todos`) with inline `Enter`/`Escape` editing; automatically surfaces the first incomplete task inside the Timer card.<br>**3. Multi-Line Pastel Sticky Notes:** `localStorage` persistence (`auraleaf-notes`), 4 pastel paper swatches, auto-sizing (`104px–240px`) with caret-aware auto-scroll on `Enter`.<br>**4. Sensory & Media Controls:** 4 visual/audio scenes (`Mountain`, `Ocean`, `Forest`, `Rain`), 5 mutually exclusive soundscapes, unified Master Volume & Mute mixer, and YouTube player (`ReactPlayer`) with a persistent mobile mini-bar.<br>**5. Focus Mode:** Background dimming during active sessions, 3-second inactivity chrome fade-out, and manual Focus Mode lock. |
+| **Explicit Non-Goals** | User accounts or cloud database sync (preserves instant zero-login entry), multi-channel 10+ slider mixing boards (prevents tweaking paralysis), and full Kanban/calendar project management. |
+| **UX & Technical Constraints** | 100% client-side privacy (`localStorage`), `<100 kB` gzipped core bundle, `44×44px` minimum touch hitboxes on compact controls, `tabular-nums` timer readout, automatic WebGL ripple disablement on mobile (`resolution: 0`), and layout parity across `1440px`, `768px`, and `390px`. |
+| **Evaluation Criteria** *(Design Targets — Not Claimed Metrics)* | Time-to-First-Focus under `10s` from page load; zero horizontal overflow or drawer/dock overlap across `1440px`, `768px`, and `390px` viewports; uninterrupted media playback when minimizing the mobile YouTube sheet. |

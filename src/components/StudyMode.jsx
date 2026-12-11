@@ -16,9 +16,8 @@ import {
   Waves,
   TreePine,
   CloudRain,
-  VolumeX,
-  Volume2,
   Headphones,
+  SlidersHorizontal,
   Leaf,
 } from 'lucide-react';
 import YouTubeWidget from './YouTubeWidget';
@@ -84,7 +83,7 @@ const WaterRippleBackground = ({ imageUrl, overlay, isRippleEnabled, deviceType 
 
   const rippleConfig = React.useMemo(() => {
     if (deviceType === 'mobile') {
-      return { resolution: 192, dropRadius: 18, perturbance: 0.012 };
+      return { resolution: 0, dropRadius: 18, perturbance: 0.012 };
     }
     if (deviceType === 'tablet') {
       return { resolution: 256, dropRadius: 22, perturbance: 0.014 };
@@ -171,6 +170,7 @@ const WaterRippleBackground = ({ imageUrl, overlay, isRippleEnabled, deviceType 
       ref={containerRef}
       className="water-ripple-bg"
       data-ripple-resolution={rippleConfig.resolution}
+      data-ripple-enabled={isRippleEnabled ? 'true' : 'false'}
       style={{
         width: '100%',
         height: '100dvh',
@@ -206,10 +206,11 @@ export default function StudyMode({ name, onExit }) {
   const [playingId, setPlayingId] = useState(null);
   const [isMuted, setIsMuted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMode, setMenuMode] = useState('ambience');
   const [volume, setVolume] = useState(0.5);
   const [isDockMinimized, setIsDockMinimized] = useState(false);
   const [activeSidebarTab, setActiveSidebarTab] = useState(null);
-  const [isRippleEnabled, setIsRippleEnabled] = useState(true);
+  const [isRippleEnabled, setIsRippleEnabled] = useState(!isMobile);
   const [resetKey, setResetKey] = useState(0);
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [isZenMode, setIsZenMode] = useState(false);
@@ -374,6 +375,16 @@ export default function StudyMode({ name, onExit }) {
     setIsMuted(!isMuted);
   };
 
+  const toggleSoundMenu = (mode) => {
+    if (menuOpen && menuMode === mode) {
+      setMenuOpen(false);
+      return;
+    }
+
+    setMenuMode(mode);
+    setMenuOpen(true);
+  };
+
   const isChromeHidden = isZenMode || isManualZenMode;
 
   return (
@@ -386,7 +397,7 @@ export default function StudyMode({ name, onExit }) {
       <WaterRippleBackground
         imageUrl={SCENES[currentScene].image}
         overlay={SCENES[currentScene].overlay}
-        isRippleEnabled={isRippleEnabled}
+        isRippleEnabled={isRippleEnabled && !isMobile}
         deviceType={deviceType}
       />
 
@@ -394,24 +405,19 @@ export default function StudyMode({ name, onExit }) {
       <div className={`dim-overlay ${isTimerActive ? 'active' : ''}`}></div>
 
       {/* Top Left Branding Badge */}
-      <div
+      <button
+        type="button"
         className="header-brand-badge"
         onClick={onExit}
         style={{
           opacity: isChromeHidden ? 0 : 1,
           pointerEvents: isChromeHidden ? 'none' : 'auto',
-          cursor: 'pointer',
         }}
         title="End Session"
       >
-        <Leaf
-          className="logo-icon"
-          size={isMobile ? 18 : 20}
-          color="var(--accent, #4ade80)"
-          style={{ marginRight: '8px', color: 'var(--accent, #4ade80)' }}
-        />
-        AuraLeaf
-      </div>
+        <Leaf className="logo-icon" size={isMobile ? 18 : 20} />
+        <span>AuraLeaf</span>
+      </button>
 
       <div
         className={`main-content ${isManualZenMode ? 'zen-mode' : ''} ${
@@ -440,19 +446,25 @@ export default function StudyMode({ name, onExit }) {
         <div className={`floating-tools-container ${isChromeHidden ? 'zen-mode-hidden' : ''}`}>
           <Sidebar activeTab={activeSidebarTab} setActiveTab={setActiveSidebarTab} />
           {showYouTube && (
-            <YouTubeWidget resetKey={resetKey} onClose={() => setShowYouTube(false)} />
+            <YouTubeWidget
+              resetKey={resetKey}
+              onClose={() => setShowYouTube(false)}
+              volume={volume}
+              isMuted={isMuted}
+            />
           )}
         </div>
 
         {isDockMinimized ? (
-          <div
+          <button
+            type="button"
             ref={dockRef}
             className={`dock-minimized ${isChromeHidden ? 'zen-mode-hidden' : ''}`}
             onClick={() => setIsDockMinimized(false)}
           >
-            <Maximize2 size={20} />
+            <Maximize2 size={18} />
             <span>Dock</span>
-          </div>
+          </button>
         ) : (
           <div
             ref={dockRef}
@@ -461,163 +473,170 @@ export default function StudyMode({ name, onExit }) {
             }`}
           >
             <div className={`control-dock ${isMobile ? 'control-dock-mobile' : ''}`}>
-              {/* Ambience Toggle */}
               <button
                 className="dock-btn"
                 onClick={cycleAmbience}
-                title={`Cycle Ambience (${SCENES[currentScene].label})`}
-                aria-label={`Cycle Ambience (${SCENES[currentScene].label})`}
+                title={`Change scene (${SCENES[currentScene].label})`}
+                aria-label="Scene"
               >
-                {React.createElement(SCENES[currentScene].icon, {
-                  className: 'dock-icon-lucide',
-                  size: 22,
-                })}
-                {isMobile && <span className="dock-mobile-label">{SCENES[currentScene].label}</span>}
+                <span className="dock-icon-pill">
+                  {React.createElement(SCENES[currentScene].icon, {
+                    className: 'dock-icon-lucide',
+                    size: 19,
+                  })}
+                </span>
+                <span className="dock-label">Scene</span>
               </button>
 
-              <div className="dock-divider"></div>
-
-              {/* Sound Controller */}
               <button
-                className={`dock-btn ${menuOpen ? 'active' : ''}`}
-                onClick={() => setMenuOpen(!menuOpen)}
-                title="Sound Controller"
-                aria-label="Sound Controller"
+                className={`dock-btn ${menuOpen && menuMode === 'ambience' ? 'active' : ''}`}
+                onClick={() => toggleSoundMenu('ambience')}
+                title="Open ambient sounds"
+                aria-label="Ambience"
+                aria-pressed={menuOpen && menuMode === 'ambience'}
               >
-                <Headphones className="dock-icon-lucide" size={22} />
-                {isMobile && <span className="dock-mobile-label">Sounds</span>}
-              </button>
-
-              {/* Mobile Quick-Access Tasks & Notes Button in Thumb Bar */}
-              {isMobile && (
-                <button
-                  className={`dock-btn ${activeSidebarTab ? 'active' : ''}`}
-                  onClick={() =>
-                    setActiveSidebarTab(activeSidebarTab ? null : 'todo')
-                  }
-                  title="Tasks & Notes"
-                  aria-label="Tasks & Notes"
-                >
-                  <ListTodo className="dock-icon-lucide" size={22} />
-                  <span className="dock-mobile-label">Tasks</span>
-                </button>
-              )}
-
-              {/* Mute */}
-              <button
-                className={`dock-btn ${isMuted ? 'active' : ''}`}
-                onClick={toggleMute}
-                title={isMuted ? 'Unmute' : 'Mute All'}
-                aria-label={isMuted ? 'Unmute' : 'Mute All'}
-              >
-                {isMuted ? (
-                  <VolumeX className="dock-icon-lucide" size={22} />
-                ) : (
-                  <Volume2 className="dock-icon-lucide" size={22} />
+                <span className="dock-icon-pill">
+                  <Headphones className="dock-icon-lucide" size={19} />
+                </span>
+                <span className="dock-label">Ambience</span>
+                {menuOpen && menuMode === 'ambience' && (
+                  <span className="dock-active-indicator" aria-hidden="true" />
                 )}
-                {isMobile && <span className="dock-mobile-label">{isMuted ? 'Muted' : 'Audio'}</span>}
               </button>
 
-              <div className="dock-divider"></div>
+              <button
+                className={`dock-btn ${activeSidebarTab === 'todo' ? 'active' : ''}`}
+                onClick={() => setActiveSidebarTab(activeSidebarTab === 'todo' ? null : 'todo')}
+                title="Open tasks"
+                aria-label="Tasks"
+                aria-pressed={activeSidebarTab === 'todo'}
+              >
+                <span className="dock-icon-pill">
+                  <ListTodo className="dock-icon-lucide" size={19} />
+                </span>
+                <span className="dock-label">Tasks</span>
+                {activeSidebarTab === 'todo' && (
+                  <span className="dock-active-indicator" aria-hidden="true" />
+                )}
+              </button>
 
-              {/* Overflow Menu Button */}
+              <button
+                className={`dock-btn ${menuOpen && menuMode === 'mixer' ? 'active' : ''}`}
+                onClick={() => toggleSoundMenu('mixer')}
+                title="Open audio mixer"
+                aria-label="Mixer"
+                aria-pressed={menuOpen && menuMode === 'mixer'}
+              >
+                <span className="dock-icon-pill">
+                  <SlidersHorizontal className="dock-icon-lucide" size={19} />
+                </span>
+                <span className="dock-label">Mixer</span>
+                {menuOpen && menuMode === 'mixer' && (
+                  <span className="dock-active-indicator" aria-hidden="true" />
+                )}
+              </button>
+
               <div className="overflow-menu-container">
                 <button
                   className={`dock-btn ${showOverflow ? 'active' : ''}`}
                   onClick={() => setShowOverflow(!showOverflow)}
                   title="More Tools"
-                  aria-label="More Tools"
+                  aria-label="More"
+                  aria-pressed={showOverflow}
                 >
-                  <MoreHorizontal size={22} className="dock-icon-lucide" />
-                  {isMobile && <span className="dock-mobile-label">More</span>}
+                  <span className="dock-icon-pill">
+                    <MoreHorizontal size={19} className="dock-icon-lucide" />
+                  </span>
+                  <span className="dock-label">More</span>
+                  {showOverflow && (
+                    <span className="dock-active-indicator" aria-hidden="true" />
+                  )}
                 </button>
-
-                {/* Overflow Popover */}
-                {showOverflow && (
-                  <div
-                    className={`overflow-menu-popup ${
-                      isMobile ? 'overflow-menu-popup-mobile' : ''
-                    }`}
-                  >
-                    <button
-                      className={`dock-btn ${activeSidebarTab === 'notes' ? 'active' : ''}`}
-                      onClick={() => {
-                        setActiveSidebarTab(activeSidebarTab === 'notes' ? null : 'notes');
-                        setShowOverflow(false);
-                      }}
-                    >
-                      <StickyNote size={18} className="dock-icon-lucide" />
-                      <span>Notes</span>
-                    </button>
-                    <button
-                      className={`dock-btn ${activeSidebarTab === 'todo' ? 'active' : ''}`}
-                      onClick={() => {
-                        setActiveSidebarTab(activeSidebarTab === 'todo' ? null : 'todo');
-                        setShowOverflow(false);
-                      }}
-                    >
-                      <ListTodo size={18} className="dock-icon-lucide" />
-                      <span>To Do</span>
-                    </button>
-                    <button
-                      className={`dock-btn ${showYouTube ? 'active' : ''}`}
-                      onClick={() => {
-                        setShowYouTube(!showYouTube);
-                        setShowOverflow(false);
-                      }}
-                    >
-                      <MonitorPlay size={18} className="dock-icon-lucide" />
-                      <span>YouTube</span>
-                    </button>
-                    <button
-                      className={`dock-btn ${isManualZenMode ? 'active' : ''}`}
-                      onClick={() => {
-                        setIsManualZenMode(true);
-                        setShowOverflow(false);
-                      }}
-                    >
-                      <Moon size={18} className="dock-icon-lucide" />
-                      <span>Focus Mode</span>
-                    </button>
-                    <button
-                      className={`dock-btn ${isRippleEnabled ? 'active' : ''}`}
-                      onClick={() => {
-                        setIsRippleEnabled(!isRippleEnabled);
-                        setShowOverflow(false);
-                      }}
-                    >
-                      <Droplets size={18} className="dock-icon-lucide" />
-                      <span>{isRippleEnabled ? 'Ripple On' : 'Ripple Off'}</span>
-                    </button>
-                    {!isMobile && (
-                      <button
-                        className="dock-btn"
-                        onClick={() => {
-                          setResetKey((prev) => prev + 1);
-                          setActiveSidebarTab(null);
-                          setShowYouTube(false);
-                          setIsDockMinimized(false);
-                          setShowOverflow(false);
-                        }}
-                      >
-                        <RotateCcw size={18} className="dock-icon-lucide" />
-                        <span>Reset Layout</span>
-                      </button>
-                    )}
-                    <button
-                      className="dock-btn"
-                      onClick={() => {
-                        setIsDockMinimized(true);
-                        setShowOverflow(false);
-                      }}
-                    >
-                      <Minimize2 size={18} className="dock-icon-lucide" />
-                      <span>Minimize Dock</span>
-                    </button>
-                  </div>
-                )}
               </div>
             </div>
+
+        {/* Overflow Popover */}
+        {showOverflow && (
+          <div
+            className={`overflow-menu-popup ${
+              isMobile ? 'overflow-menu-popup-mobile' : ''
+            }`}
+          >
+            <button
+              type="button"
+              className={`overflow-menu-item ${activeSidebarTab === 'notes' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveSidebarTab(activeSidebarTab === 'notes' ? null : 'notes');
+                setShowOverflow(false);
+              }}
+            >
+              <StickyNote size={18} className="dock-icon-lucide" />
+              <span>Notes</span>
+            </button>
+            <button
+              type="button"
+              className={`overflow-menu-item ${showYouTube ? 'active' : ''}`}
+              onClick={() => {
+                setShowYouTube(!showYouTube);
+                setShowOverflow(false);
+              }}
+            >
+              <MonitorPlay size={18} className="dock-icon-lucide" />
+              <span>YouTube</span>
+            </button>
+            <button
+              type="button"
+              className={`overflow-menu-item ${isManualZenMode ? 'active' : ''}`}
+              onClick={() => {
+                setIsManualZenMode(true);
+                setShowOverflow(false);
+              }}
+            >
+              <Moon size={18} className="dock-icon-lucide" />
+              <span>Focus Mode</span>
+            </button>
+            {!isMobile && (
+              <button
+                type="button"
+                className={`overflow-menu-item ${isRippleEnabled ? 'active' : ''}`}
+                onClick={() => {
+                  setIsRippleEnabled(!isRippleEnabled);
+                  setShowOverflow(false);
+                }}
+              >
+                <Droplets size={18} className="dock-icon-lucide" />
+                <span>{isRippleEnabled ? 'Ripple On' : 'Ripple Off'}</span>
+              </button>
+            )}
+            {!isMobile && (
+              <button
+                type="button"
+                className="overflow-menu-item"
+                onClick={() => {
+                  setResetKey((prev) => prev + 1);
+                  setActiveSidebarTab(null);
+                  setShowYouTube(false);
+                  setIsDockMinimized(false);
+                  setShowOverflow(false);
+                }}
+              >
+                <RotateCcw size={18} className="dock-icon-lucide" />
+                <span>Reset Layout</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="overflow-menu-item"
+              onClick={() => {
+                setIsDockMinimized(true);
+                setShowOverflow(false);
+              }}
+            >
+              <Minimize2 size={18} className="dock-icon-lucide" />
+              <span>Minimize Dock</span>
+            </button>
+          </div>
+        )}
           </div>
         )}
       </div>
@@ -625,6 +644,7 @@ export default function StudyMode({ name, onExit }) {
       {menuOpen && (
         <NoiseMenu
           onClose={() => setMenuOpen(false)}
+          mode={menuMode}
           playingId={playingId}
           toggleSound={(id) => {
             if (playingId === id) stopAll();
@@ -632,6 +652,8 @@ export default function StudyMode({ name, onExit }) {
           }}
           volume={volume}
           setVolume={setVolume}
+          isMuted={isMuted}
+          onToggleMute={toggleMute}
           noises={NOISES}
         />
       )}

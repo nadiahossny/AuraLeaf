@@ -7,21 +7,22 @@ AuraLeaf is a beautifully crafted, immersive study companion and ambient focus e
 ## ✨ Key Features
 - **Ambient Soundscapes:** Immerse yourself in high-quality background noises including Mountain Wind, Ocean Waves, Forest Birds, and Rain.
 - **Focus Timer:** Built-in Pomodoro-style study timer to keep track of your work sessions.
-- **Draggable Workspace:** Highly customizable, dock-based interface. Move widgets around freely to suit your layout preferences (powered by `react-draggable`).
-- **Interactive Widgets:**
-  - **Sticky Notes:** Quickly jot down thoughts and to-dos without leaving the app.
-  - **Media Player:** Integrated YouTube player (`react-player`) for your favorite study playlists or lofi beats.
+- **Adaptive Workspace:** Calm dock-based interface on Desktop/Tablet (`react-draggable` Timer & YouTube) that automatically adapts into swipeable Bottom Sheets and a persistent media mini-bar on mobile.
+- **Interactive Tools:**
+  - **Single-Task Focus & To-Do Drawer:** Tasks sync to `localStorage` with inline editing, and the top incomplete task surfaces directly inside the Pomodoro timer card.
+  - **Multi-Line Sticky Notes:** Auto-expanding, scrollable pastel sticky notes with 4 color swatches.
+  - **Media Player & Mixer:** Integrated YouTube player (`react-player`) plus master volume/mute controls shared across ambient audio and video.
 - **Immersive UI/UX:**
-  - Stunning viscous liquid ripple effects (using `jquery.ripples`).
-  - Clean, modern, glassmorphism-inspired design.
-  - Responsive layouts driven by Tailwind CSS.
+  - Interactive viscous water ripple effects (`jquery.ripples`, automatically throttled/disabled on mobile).
+  - Unified slate-glass design system (`src/App.css`) with automatic inactivity Focus Mode dimming.
+  - Responsive layouts verified across Desktop (`1440px`), Tablet (`768px`), and Mobile (`390px`).
 
 ## 🚀 Live Demo
 Experience AuraLeaf live: [auraleaf.vercel.app](https://auraleaf.vercel.app/)
 
 ## 🛠️ Tech Stack & Technologies
-- **Frontend:** React 19, JavaScript, HTML5, CSS3
-- **Styling:** Tailwind CSS (v4), Autoprefixer, PostCSS
+- **Frontend:** React 19, JavaScript, HTML5, CSS3, Web Audio API
+- **Styling:** Custom CSS3 Design Tokens (`src/App.css`), Glassmorphic UI System, Responsive Breakpoints
 - **State Management & UI:** Custom React Hooks
 - **Key Libraries:** 
   - `react-draggable` for floating windows
@@ -50,8 +51,10 @@ Experience AuraLeaf live: [auraleaf.vercel.app](https://auraleaf.vercel.app/)
    ```
 
 ### Running for Development
-Start the local development server:
+Start the local development server with either command:
 ```bash
+npm run dev
+# or
 npm start
 ```
 The app will be available at `http://localhost:3000`.
@@ -66,10 +69,10 @@ The optimized files will be generated in the `build/` folder.
 ## 📁 Project Architecture
 ```text
 src/
-├── assets/          # Images, icons, and audio files
-├── components/      # Reusable React components (Widgets, Timer, Controls)
-├── hooks/           # Custom React hooks for interaction logic
-├── index.css        # Global styles and Tailwind configuration
+├── assets/          # Scene photography, icons, and ambient audio files
+├── components/      # React components (StudyMode, Timer, Sidebar, MobileBottomSheet, TodoList, StickyNotes, NoiseMenu, YouTubeWidget, LandingPage)
+├── hooks/           # Custom hooks (useAdaptiveDevice for responsive/touch detection)
+├── App.css          # Unified CSS design tokens, glassmorphic surfaces & responsive styles
 ├── App.jsx          # Main application container
 └── index.js         # React entry point
 ```

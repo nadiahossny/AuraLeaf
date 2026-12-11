@@ -58,20 +58,34 @@ describe('AuraLeaf Mobile-Adaptive Architecture', () => {
     const startBtn = screen.getByRole('button', { name: /start studying/i });
     fireEvent.click(startBtn);
 
-    // Verify timer is anchored (non-draggable mode) and WebGL ripple resolution scales down to 192
+    // Verify timer is anchored (non-draggable mode) and the ripple effect is disabled
     const focusCard = container.querySelector('.focus-card');
     expect(focusCard).toHaveAttribute('data-adaptive-mode', 'mobile-anchored');
 
     const rippleBg = container.querySelector('.water-ripple-bg');
-    expect(rippleBg).toHaveAttribute('data-ripple-resolution', '192');
+    expect(rippleBg).toHaveAttribute('data-ripple-resolution', '0');
+    expect(rippleBg).toHaveAttribute('data-ripple-enabled', 'false');
 
     // Verify mobile thumb-dock quick-access "Tasks" button opens a Mobile Bottom Sheet dialog
-    const tasksBtn = screen.getByRole('button', { name: /tasks & notes/i });
+    const tasksBtn = screen.getByRole('button', { name: /tasks/i });
     fireEvent.click(tasksBtn);
 
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     expect(container.querySelector('.mobile-bottom-sheet')).toBeInTheDocument();
+    expect(tasksBtn).toHaveClass('active');
+    expect(tasksBtn.querySelector('.dock-active-indicator')).toBeInTheDocument();
+    expect(screen.getByText('Ambience')).toBeInTheDocument();
+    expect(screen.getByText('Mixer')).toBeInTheDocument();
+    expect(screen.getByText('More')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /close panel/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mixer' }));
+    expect(screen.getByRole('dialog', { name: 'Mixer Menu' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Master Volume')).toBeInTheDocument();
+    const muteButton = screen.getByRole('button', { name: 'Mute audio' });
+    fireEvent.click(muteButton);
+    expect(muteButton).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('renders draggable Timer and right-hand slide-in Sidebar on desktop viewports', () => {
@@ -87,11 +101,19 @@ describe('AuraLeaf Mobile-Adaptive Architecture', () => {
     const rippleBg = container.querySelector('.water-ripple-bg');
     expect(rippleBg).toHaveAttribute('data-ripple-resolution', '384');
 
-    // Open overflow menu and click To Do
-    const moreBtn = screen.getByRole('button', { name: /more tools/i });
-    fireEvent.click(moreBtn);
-    const todoBtn = screen.getByRole('button', { name: /to do/i });
-    fireEvent.click(todoBtn);
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(screen.queryByRole('button', { name: /to do/i })).not.toBeInTheDocument();
+    const notesOverflowBtn = screen.getByRole('button', { name: 'Notes' });
+    expect(notesOverflowBtn).toHaveClass('overflow-menu-item');
+    expect(notesOverflowBtn).not.toHaveClass('dock-btn');
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+
+    // Open Tasks directly from the main dock
+    const tasksBtn = screen.getByRole('button', { name: 'Tasks' });
+    expect(tasksBtn.querySelector('.dock-icon-pill')).toBeInTheDocument();
+    fireEvent.click(tasksBtn);
+    expect(tasksBtn).toHaveClass('active');
+    expect(tasksBtn.querySelector('.dock-active-indicator')).toBeInTheDocument();
 
     const sidebar = container.querySelector('.tools-sidebar');
     expect(sidebar).toHaveAttribute('data-adaptive-mode', 'desktop-sidebar');
