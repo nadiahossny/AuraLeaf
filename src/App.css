@@ -1,5 +1,5 @@
 /* App.css */
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
 
 :root {
   --bg-base: #111822;
@@ -33,8 +33,8 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --radius-surface: 24px;
   --radius-popover: 20px;
-  --radius-card: 14px;
-  --radius-control: 12px;
+  --radius-card: 12px;
+  --radius-control: 8px;
   --radius-pill: 9999px;
 }
 
@@ -642,7 +642,7 @@ a:focus-visible {
   width: 100%;
   min-height: 40px;
   padding: 0.55rem 0.75rem;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-card);
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
@@ -885,7 +885,7 @@ a:focus-visible {
   min-width: 0;
   height: 38px;
   padding: 0 0.85rem;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-card);
   border: 1px solid var(--glass-border);
   outline: none;
   background: var(--surface-input);
@@ -1257,6 +1257,11 @@ a:focus-visible {
   margin-top: 2rem;
 }
 
+.todo-card {
+  display: flex;
+  flex-direction: column;
+}
+
 .todo-item {
   display: flex;
   align-items: center;
@@ -1265,9 +1270,13 @@ a:focus-visible {
   border: 1px solid rgba(255, 255, 255, 0.07);
   padding: 0.65rem 0.65rem 0.65rem 0.95rem;
   border-radius: var(--radius-card);
+  cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 .todo-item:hover { background: var(--surface-control-hover); }
+.todo-item.active-focus {
+  border-color: var(--accent-border);
+}
 
 .todo-check {
   width: 20px;
@@ -1295,10 +1304,45 @@ a:focus-visible {
   word-break: break-word;
   font-size: 0.95rem;
 }
-.todo-edit-input {
+.todo-subtask-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+.todo-subtask-count {
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+  padding: 0 0.2rem;
+}
+.todo-chevron {
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+@media (hover: hover) {
+  .todo-chevron:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+.todo-item .todo-edit-input {
   flex: 1;
   min-width: 0;
   padding: 0.3rem 0.4rem;
+  border-radius: var(--radius-control);
   border: 1px solid rgba(255,255,255,0.3);
   background: rgba(255,255,255,0.12);
   color: white;
@@ -1335,6 +1379,141 @@ a:focus-visible {
     color: #ef4444;
     background: rgba(239, 68, 68, 0.14);
   }
+}
+
+/* Subtasks inline checklist */
+.subtask-list {
+  margin: 0.35rem 0.25rem 0.15rem 1.35rem;
+  padding: 0.3rem 0 0.2rem 0.7rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.subtask-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.38rem 0.45rem 0.38rem 0.55rem;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.subtask-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.subtask-item.active-focus {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.subtask-check {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: transparent;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.subtask-item.completed .subtask-check {
+  background: rgba(74, 222, 128, 0.18);
+  border-color: var(--accent-border);
+}
+
+.subtask-title {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.subtask-item.active-focus .subtask-title {
+  color: var(--text-primary);
+}
+
+.subtask-item.completed .subtask-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.subtask-delete {
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: rgba(255, 255, 255, 0.42);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.16s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.subtask-item:hover .subtask-delete,
+.subtask-item:focus-within .subtask-delete {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .subtask-delete {
+    opacity: 0.72;
+  }
+}
+
+@media (hover: hover) {
+  .subtask-delete:hover {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.14);
+  }
+}
+
+.subtask-add-row {
+  padding: 0.15rem 0.15rem 0;
+}
+
+.subtask-add-row .subtask-add-input {
+  width: 100%;
+  height: 30px;
+  padding: 0 0.55rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.83rem;
+  outline: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.subtask-add-input::placeholder {
+  color: var(--text-muted);
+}
+
+.subtask-add-input:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.subtask-add-input:focus {
+  background: var(--surface-input);
+  border-color: var(--accent-border);
 }
 
 /* --- LANDING PAGE --- */

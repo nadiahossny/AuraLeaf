@@ -3,6 +3,8 @@ import { Play, Pause, RotateCcw, Minimize2, Plus, Minus } from 'lucide-react';
 import Draggable from 'react-draggable';
 import { useAdaptiveDevice } from '../hooks/useAdaptiveDevice';
 
+import { loadTasks, loadFocusState, resolveFocusTarget } from '../utils/todoFocus';
+
 export default function Timer({
   resetKey,
   onTimerStateChange,
@@ -22,17 +24,13 @@ export default function Timer({
   const nodeRef = useRef(null);
   const isDraggingRef = useRef(false);
 
-  // Fetch first incomplete task
+  // Resolve active focus target (selected subtask, next unchecked subtask, or parent task)
   useEffect(() => {
     const fetchTask = () => {
-      const saved = localStorage.getItem('auraleaf-todos');
-      if (saved) {
-        try {
-          const tasks = JSON.parse(saved);
-          const firstIncomplete = tasks.find((t) => !t.completed);
-          setCurrentTask(firstIncomplete ? firstIncomplete.text : null);
-        } catch (e) {}
-      }
+      const tasks = loadTasks();
+      const focusState = loadFocusState();
+      const target = resolveFocusTarget(tasks, focusState);
+      setCurrentTask(target ? target.label : null);
     };
     fetchTask();
     window.addEventListener('todos-updated', fetchTask);
